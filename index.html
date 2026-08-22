@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Music Visualizer - 3D Liquid Glass Title Edition</title>
+  <title>3D Music Visualizer - iTunes Search & 3D Title Edition</title>
   <style>
     :root {
       --primary: #00f2fe;
@@ -49,7 +49,7 @@
 
     .brand { font-size: 18px; font-weight: 800; letter-spacing: 1.5px; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
-    .top-actions { display: flex; gap: 10px; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
 
     .btn {
       background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
@@ -63,7 +63,7 @@
 
     /* Collapsible Sidebar Playlist */
     #playlist-drawer {
-      position: absolute; top: 90px; right: -340px; width: 320px; bottom: 120px;
+      position: absolute; top: 90px; right: -360px; width: 340px; bottom: 120px;
       border-radius: 28px 0 0 28px; padding: 20px; z-index: 90;
       transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       display: flex; flex-direction: column; gap: 14px;
@@ -71,17 +71,27 @@
     #playlist-drawer.open { right: 0; }
 
     .playlist-title { font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+    
+    /* Search Bar UI */
+    .search-box { display: flex; gap: 6px; }
+    .search-input {
+      flex-grow: 1; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px; padding: 8px 12px; color: #fff; font-size: 12px; outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
     .playlist-items { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     
     .track-item {
-      padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.05);
+      padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer; font-size: 13px; font-weight: 500;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; flex-direction: column; gap: 2px;
       transition: all 0.2s;
     }
     .track-item:hover { background: rgba(255, 255, 255, 0.18); transform: translateX(-2px); }
     .track-item.active { background: rgba(0, 242, 254, 0.25); border-left: 4px solid var(--primary); color: var(--primary); font-weight: 700; }
+    .track-artist-sub { font-size: 10px; opacity: 0.7; }
 
     /* Equalizer Modal Panel */
     #eq-panel {
@@ -105,7 +115,8 @@
     }
 
     .track-meta { display: flex; align-items: center; gap: 14px; min-width: 220px; width: 25%; }
-    .album-art { width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .album-art { width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; }
+    .album-art img { width: 100%; height: 100%; object-fit: cover; }
     .meta-text { overflow: hidden; }
     .title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .artist { font-size: 11px; color: rgba(255, 255, 255, 0.6); }
@@ -127,6 +138,66 @@
 
     .player-right { display: flex; align-items: center; gap: 12px; min-width: 150px; justify-content: flex-end; }
     input[type="file"] { display: none; }
+
+    /* =========================================
+       RESPONSIVE CSS (Android / Mobile Adjustments)
+       ========================================= */
+    @media (max-width: 768px) {
+      /* Top Bar Adjustments */
+      #top-bar {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+        top: 10px; left: 10px; right: 10px;
+      }
+      .top-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .btn {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+
+      /* Playlist Drawer Adjustments */
+      #playlist-drawer {
+        width: calc(100% - 20px);
+        right: -110%;
+        top: 120px;
+        bottom: 180px; /* leaves room for bottom player */
+        border-radius: 20px;
+      }
+      #playlist-drawer.open {
+        right: 10px;
+      }
+
+      /* EQ Panel Adjustments */
+      #eq-panel {
+        width: calc(100% - 20px);
+        left: 10px;
+        top: 120px;
+      }
+
+      /* Bottom Player Bar Adjustments */
+      #player-bar {
+        flex-direction: column;
+        bottom: 10px; left: 10px; right: 10px;
+        padding: 12px;
+        gap: 12px;
+        border-radius: 20px;
+      }
+      .track-meta {
+        width: 100%;
+        justify-content: center;
+      }
+      .player-center {
+        width: 100%;
+      }
+      .player-right {
+        width: 100%;
+        justify-content: center;
+      }
+    }
   </style>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -175,14 +246,21 @@
   </div>
 
   <!-- Playlist Drawer -->
-  <div id="playlist-drawer" class="liquid-glass">
+  <div id="playlist-drawer" class="liquid-glass open">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="playlist-title">YOUR PLAYLIST</span>
-      <label for="fileInput" class="btn" style="padding:6px 12px; font-size:11px; cursor:pointer;">+ Add Tracks</label>
+      <span class="playlist-title">SEARCH & PLAYLIST</span>
+      <label for="fileInput" class="btn" style="padding:6px 12px; font-size:11px; cursor:pointer;">+ Local File</label>
       <input type="file" id="fileInput" accept="audio/*" multiple>
     </div>
+
+    <!-- Online Search UI -->
+    <div class="search-box">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search song / artist...">
+      <button class="btn" id="searchBtn" style="padding:6px 12px;">🔍</button>
+    </div>
+
     <div class="playlist-items" id="playlistItems">
-      <div style="font-size:12px; color:rgba(255,255,255,0.4); text-align:center; margin-top:20px;">No tracks added</div>
+      <div style="font-size:12px; color:rgba(255,255,255,0.4); text-align:center; margin-top:20px;">Searching tracks...</div>
     </div>
   </div>
 
@@ -192,7 +270,7 @@
       <div class="album-art" id="albumArt">🎧</div>
       <div class="meta-text">
         <div class="title" id="trackTitle">No Track Selected</div>
-        <div class="artist" id="trackArtist">Upload audio files</div>
+        <div class="artist" id="trackArtist">Search or Upload tracks</div>
       </div>
     </div>
 
@@ -218,7 +296,8 @@
     </div>
   </div>
 
-  <audio id="audioElement"></audio>
+  <!-- Audio Tag -->
+  <audio id="audioElement" crossorigin="anonymous"></audio>
 
   <script>
     // --- 1. THREE.JS SCENE SETUP ---
@@ -280,13 +359,11 @@
     function update3DText(text) {
       if (textMesh) scene.remove(textMesh);
 
-      // Create 2D Dynamic Canvas Texture
       const canvas = document.createElement('canvas');
       canvas.width = 1024;
       canvas.height = 256;
       const ctx = canvas.getContext('2d');
 
-      // Liquid Glass Texture Background for 3D Text
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
       grad.addColorStop(0, 'rgba(0, 242, 254, 0.25)');
       grad.addColorStop(1, 'rgba(255, 0, 127, 0.25)');
@@ -300,7 +377,6 @@
       ctx.roundRect(20, 20, canvas.width - 40, canvas.height - 40, 40);
       ctx.stroke();
 
-      // Text Formatting
       ctx.font = 'Bold 46px "Segoe UI", sans-serif';
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
@@ -308,14 +384,12 @@
       ctx.shadowColor = '#00f2fe';
       ctx.shadowBlur = 20;
 
-      // Truncate text if too long
       const maxLen = 30;
       const displayStr = text.length > maxLen ? text.substring(0, maxLen) + '...' : text;
       ctx.fillText(displayStr, canvas.width / 2, canvas.height / 2);
 
       const texture = new THREE.CanvasTexture(canvas);
       
-      // 3D Glass Plane Geometry & Material
       const textGeo = new THREE.PlaneGeometry(16, 4);
       const textMat = new THREE.MeshStandardMaterial({
         map: texture,
@@ -326,11 +400,10 @@
       });
 
       textMesh = new THREE.Mesh(textGeo, textMat);
-      textMesh.position.set(0, 14, 0); // Positioned floating above center core
+      textMesh.position.set(0, 14, 0);
       scene.add(textMesh);
     }
 
-    // Default Initial 3D Text
     update3DText("NOW PLAYING: NO TRACK");
 
     // Particles Overlay
@@ -393,17 +466,81 @@
       highFilter.gain.value = t; document.getElementById('trebleGain').value = t;
     }
 
-    // --- 4. PLAYLIST LOGIC ---
+    // --- 4. CORS-SAFE ONLINE MUSIC API & PLAYLIST LOGIC ---
     let playlist = [];
     let currentTrackIndex = 0;
     let isShuffle = false;
     let isRepeat = false;
 
+    // Direct & Proxy fallback හරහා සින්දු Search කිරීම
+    async function fetchOnlineTracks(query = 'Alan Walker') {
+      const playlistItems = document.getElementById('playlistItems');
+      playlistItems.innerHTML = '<div style="font-size:12px; color:#fff; text-align:center; margin-top:20px;">Searching tracks...</div>';
+
+      const directUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=25`;
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`;
+
+      let data = null;
+
+      try {
+        const res = await fetch(directUrl);
+        if (res.ok) {
+          data = await res.json();
+        } else {
+          throw new Error('Direct fetch failed');
+        }
+      } catch (e) {
+        try {
+          const resProxy = await fetch(proxyUrl);
+          data = await resProxy.json();
+        } catch (errProxy) {
+          console.error("Fetch Error:", errProxy);
+        }
+      }
+
+      if (data && data.results && data.results.length > 0) {
+        playlist = data.results
+          .filter(t => t.previewUrl)
+          .map(t => ({
+            name: t.trackName,
+            artist: t.artistName,
+            url: t.previewUrl,
+            image: t.artworkUrl100
+          }));
+
+        if (playlist.length > 0) {
+          updatePlaylistUI();
+        } else {
+          playlistItems.innerHTML = '<div style="font-size:12px; color:#ff007f; text-align:center; margin-top:20px;">No playable tracks found!</div>';
+        }
+      } else {
+        playlistItems.innerHTML = '<div style="font-size:12px; color:#ff007f; text-align:center; margin-top:20px;">No tracks found! Try another search.</div>';
+      }
+    }
+
+    // Search Box
+    document.getElementById('searchBtn').onclick = () => {
+      const q = document.getElementById('searchInput').value.trim();
+      if (q) fetchOnlineTracks(q);
+    };
+    
+    document.getElementById('searchInput').onkeypress = (e) => {
+      if (e.key === 'Enter') document.getElementById('searchBtn').click();
+    };
+
+    // Upload Local Files
     document.getElementById('fileInput').addEventListener('change', (e) => {
       const files = Array.from(e.target.files);
-      files.forEach(file => { playlist.push({ name: file.name, url: URL.createObjectURL(file) }); });
+      files.forEach(file => { 
+        playlist.unshift({ 
+          name: file.name.replace(/\.[^/.]+$/, ""),
+          artist: 'Local File', 
+          url: URL.createObjectURL(file),
+          image: null 
+        }); 
+      });
       updatePlaylistUI();
-      if (playlist.length === files.length) playTrack(0);
+      if (files.length > 0) playTrack(0);
     });
 
     function updatePlaylistUI() {
@@ -414,7 +551,10 @@
       playlist.forEach((track, idx) => {
         const item = document.createElement('div');
         item.className = `track-item ${idx === currentTrackIndex ? 'active' : ''}`;
-        item.innerText = `${idx + 1}. ${track.name}`;
+        item.innerHTML = `
+          <div style="font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${idx + 1}. ${track.name}</div>
+          <div class="track-artist-sub">${track.artist}</div>
+        `;
         item.onclick = () => playTrack(idx);
         playlistItems.appendChild(item);
       });
@@ -422,27 +562,45 @@
 
     function playTrack(index) {
       if (index < 0 || index >= playlist.length) return;
+      
       initAudioContext();
+      
       currentTrackIndex = index;
-      audio.src = playlist[index].url;
-      audio.play();
+      const track = playlist[index];
+      
+      audio.src = track.url;
+      audio.play().catch(e => console.log("Playback failed:", e));
 
-      const trackName = playlist[index].name;
-      document.getElementById('trackTitle').innerText = trackName;
-      document.getElementById('trackArtist').innerText = 'Local Audio File';
+      document.getElementById('trackTitle').innerText = track.name;
+      document.getElementById('trackArtist').innerText = track.artist;
       document.getElementById('playBtn').innerText = '⏸';
 
-      // Update 3D Floating Text Title inside 3D Scene
-      update3DText(trackName);
+      const albumArtEl = document.getElementById('albumArt');
+      if (track.image) {
+        albumArtEl.innerHTML = `<img src="${track.image}" alt="art" style="width:100%; height:100%; border-radius:12px;">`;
+      } else {
+        albumArtEl.innerText = '🎧';
+      }
 
+      update3DText(track.name);
       updatePlaylistUI();
     }
 
+    // Controls
     document.getElementById('playBtn').onclick = () => {
       initAudioContext();
-      if (!audio.src) return;
-      if (audio.paused) { audio.play(); document.getElementById('playBtn').innerText = '⏸'; }
-      else { audio.pause(); document.getElementById('playBtn').innerText = '▶'; }
+      if (!audio.src) {
+        if(playlist.length > 0) playTrack(0);
+        return;
+      }
+      
+      if (audio.paused) { 
+        audio.play(); 
+        document.getElementById('playBtn').innerText = '⏸'; 
+      } else { 
+        audio.pause(); 
+        document.getElementById('playBtn').innerText = '▶'; 
+      }
     };
 
     document.getElementById('nextBtn').onclick = () => playNextTrack();
@@ -505,6 +663,9 @@
       controls.update();
     };
 
+    // Initial Load
+    fetchOnlineTracks('Alan Walker');
+
     // --- 5. ANIMATION LOOP ---
     let clock = new THREE.Clock();
 
@@ -529,10 +690,9 @@
         const scale = 1 + (bass / 255) * 0.7;
         coreMesh.scale.set(scale, scale, scale);
 
-        // Animate Floating 3D Text Title with Bass Beat
         if (textMesh) {
-          textMesh.position.y = 14 + Math.sin(time * 2) * 0.5; // Smooth Floating Bobbing
-          const textScale = 1 + (bass / 255) * 0.15; // Pulse with Bass
+          textMesh.position.y = 14 + Math.sin(time * 2) * 0.5;
+          const textScale = 1 + (bass / 255) * 0.15;
           textMesh.scale.set(textScale, textScale, textScale);
         }
       }
